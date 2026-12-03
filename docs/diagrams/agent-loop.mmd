@@ -1,0 +1,22 @@
+flowchart TD
+    start(["User message"]) --> save["Save message to SQLite"]
+    save --> plan{"New, empty project<br/>and a build request?"}
+    plan -- yes --> notools["Send WITHOUT tools<br/>→ model replies with a plan"]
+    plan -- no --> tools["Send WITH tool schemas"]
+    notools --> llmcall
+    tools --> llmcall["Call the model<br/>(stream reply)"]
+    llmcall --> stop1{"Stop pressed?"}
+    stop1 -- yes --> stopped(["done: stopped"])
+    stop1 -- no --> kind{"Reply has<br/>tool calls?"}
+    kind -- no --> inbox{"New message<br/>waiting?"}
+    inbox -- yes --> llmcall
+    inbox -- no --> done(["done: complete"])
+    kind -- yes --> each["For each tool call"]
+    each --> appr{"bash and<br/>'Ask before commands'?"}
+    appr -- yes --> ask["Ask the user<br/>Approve / Deny"]
+    appr -- no --> run
+    ask --> run["Run the tool<br/>(inside the sandbox)"]
+    run --> record["Save result · emit events"]
+    record --> steps{"Step limit<br/>reached?"}
+    steps -- no --> llmcall
+    steps -- yes --> limit(["done: step_limit"])

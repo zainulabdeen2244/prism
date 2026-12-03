@@ -1,0 +1,11 @@
+flowchart TD
+    first["First file change in a project"] --> v0["Save v0 'Start'<br/>(project before PRISM touched it)"]
+    reply["Every reply that changed files"] --> vn["Save vN (full copy)"]
+    vn --> prune{"More than 30<br/>versions?"}
+    prune -- yes --> del["Delete the oldest<br/>(v0 always kept)"]
+    restore["Restore vK"] --> before["Save 'Before restoring vK'"]
+    before --> clear["Clear project files<br/>(keeps node_modules, .git)"]
+    clear --> copy["Copy vK back"]
+    copy --> ok{"Every file<br/>replaced?"}
+    ok -- yes --> after(["Save 'Restored vK'"])
+    ok -- no --> warn(["Tell the user which file is locked<br/>and how to undo"])

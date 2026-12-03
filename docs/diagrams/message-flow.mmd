@@ -1,0 +1,12 @@
+flowchart TD
+    start(["Your message"]) --> plan{"New empty project?"}
+    plan -- yes --> p["Reply with a plan<br/>(no tools)"] --> ok{"Build it?"}
+    ok -- yes --> loop
+    plan -- no --> loop["Ask the model"]
+    loop --> tools{"Tool calls?"}
+    tools -- yes --> run["Run tools in the sandbox<br/>write_file · edit_file · bash · find_images …"]
+    run --> loop
+    tools -- no --> done["Answer + save a version"]
+    done --> check["Preview reloads → self-check"]
+    check -- errors --> fix["Fix automatically (once)"] --> loop
+    check -- all good --> end_(["Done"])

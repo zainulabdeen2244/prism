@@ -1,0 +1,12 @@
+flowchart TD
+    send["Send request"] --> resp{"Response"}
+    resp -- "200" --> stream["Stream the reply"]
+    resp -- "400 naming an optional field<br/>(e.g. reasoning_effort)" --> drop["Remove that field,<br/>send again"]
+    drop --> send
+    resp -- "no credit · bad key ·<br/>unknown model" --> fatal(["Fail at once,<br/>plain-words message"])
+    resp -- "busy / overloaded<br/>429 · 5xx" --> retry{"Tries left?<br/>(max 2 retries)"}
+    retry -- yes --> wait["Wait (Retry-After or 2s, 4s)<br/>Stop cuts it short"]
+    wait --> send
+    retry -- no --> busy(["'Provider is busy,<br/>try again in a minute'"])
+    stream --> watch["Stop watcher closes the<br/>connection if Stop is pressed"]
+    watch --> ok(["Reply"])

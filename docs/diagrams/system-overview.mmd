@@ -1,0 +1,46 @@
+flowchart LR
+    user(["👤 You"])
+
+    subgraph browser["Browser · web/"]
+        chat["Chat panel<br/>messages, steps, approvals"]
+        ws["Workspace<br/>Files · Code · Preview"]
+        settings["Settings<br/>model, thinking, theme"]
+    end
+
+    subgraph server["PRISM server · FastAPI · server/"]
+        routes["REST + streaming routes"]
+        guard["Preview guard<br/>preview_guard.py"]
+        agent["Agent loop<br/>core/agent.py"]
+        tools["Tools<br/>tools/*.py"]
+        skills["Skills<br/>skills/*/SKILL.md"]
+        llm["LLM router<br/>llm/router.py"]
+    end
+
+    subgraph disk["Your computer · data/"]
+        db[("SQLite<br/>prism.db")]
+        files[("Project files<br/>workspaces/&lt;id&gt;/")]
+        vers[("Versions<br/>versions/&lt;id&gt;/&lt;n&gt;/")]
+        cache[("Answer cache<br/>cache.db")]
+    end
+
+    subgraph cloud["AI providers"]
+        glm["GLM"]
+        oai["OpenAI"]
+        gem["Gemini"]
+        ds["DeepSeek"]
+        orr["OpenRouter"]
+    end
+
+    user --> chat & ws & settings
+    chat -- "message → event stream" --> routes
+    ws -- "files, versions" --> routes
+    ws -- "iframe on localhost" --> guard
+    routes --> agent
+    agent --> tools & skills
+    agent --> llm
+    llm --> glm & oai & gem & ds & orr
+    agent --> db
+    tools --> files
+    agent --> vers
+    llm -.-> cache
+    guard --> files

@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant UI as PRISM page (127.0.0.1)
+    participant F as Preview iframe (localhost)
+    participant Pr as probe.js (injected)
+    participant Ch as Chat
+
+    Note over UI,F: Different hostnames = different origins.<br/>The built app cannot touch PRISM's page or API.
+    UI->>F: load /preview/{project}/ (after the reply ends)
+    F->>Pr: probe.js added to HTML in the preview only
+    Pr->>Pr: collect script errors, failed images/files,<br/>console errors (until load + 1.2 s)
+    Pr-->>UI: postMessage {errors}
+    UI->>Ch: show "Checked: all good" or the errors
+    alt errors and auto-fix on and not already a fix
+        Ch->>Ch: send "The preview shows these problems…"
+    end

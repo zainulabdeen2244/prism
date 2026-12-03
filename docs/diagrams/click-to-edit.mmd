@@ -1,0 +1,7 @@
+flowchart LR
+    a["Select button"] --> b["Preview shows outline<br/>under the cursor"]
+    b --> c["Click an element"]
+    c --> d["probe.js sends selector,<br/>tag, text, HTML"]
+    d --> e["Chip above the message box"]
+    e --> f["'Make this bigger'"]
+    f --> g["Message + selected-element block<br/>→ agent edits only that element"]

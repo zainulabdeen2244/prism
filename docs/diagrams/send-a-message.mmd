@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    actor U as You
+    participant UI as Chat panel
+    participant API as routes_chat.py
+    participant A as Agent (background thread)
+    participant M as AI model
+    participant T as Tools
+    participant P as Preview
+
+    U->>UI: "Build a to-do app"
+    UI->>API: POST /api/chats/{id}/chat
+    API->>A: start Run (one per project)
+    API-->>UI: streaming events (NDJSON)
+    loop until the model answers in plain text
+        A->>M: system prompt + history + file list + tools
+        M-->>A: thinking, text, tool calls (streamed)
+        A-->>UI: reasoning_delta · text_delta · tool_start
+        opt a tool call
+            A->>T: write_file / edit_file / bash / find_images …
+            T-->>A: result
+            A-->>UI: tool_result · files_changed
+            UI->>P: reload preview
+        end
+    end
+    A->>A: save a version (if files changed)
+    A-->>UI: version_saved · done
+    UI->>P: fresh reload → self-check

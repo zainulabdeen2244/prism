@@ -1,0 +1,9 @@
+flowchart LR
+    B["Browser UI<br/>web/"] <-- "REST + NDJSON stream" --> S["FastAPI server<br/>server/"]
+    S --> A["Agent loop<br/>core/agent.py"]
+    A <--> L["LLM router<br/>llm/"]
+    L <--> P["GLM · OpenAI · Gemini<br/>DeepSeek · OpenRouter"]
+    A --> T["Tools<br/>tools/"]
+    T --> W[("data/workspaces/&lt;project&gt;/")]
+    A --> D[("data/prism.db")]
+    B -- "iframe" --> W

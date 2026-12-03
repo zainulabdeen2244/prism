@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph trusted["PRISM (trusted)"]
+        ui["PRISM page<br/>127.0.0.1:8000"]
+        api["/api/* routes"]
+    end
+    subgraph untrusted["Generated app (untrusted)"]
+        app["Preview<br/>localhost:8000/preview/…"]
+    end
+    subgraph agentside["What the agent can reach"]
+        sb["Sandbox: project folder only<br/>no '..', no absolute paths, no symlink escape"]
+        sh["bash: project folder, timeout,<br/>process-tree kill, approval"]
+        net["web_fetch: http(s) only,<br/>no private / loopback IPs"]
+    end
+
+    ui --> api
+    app -. "403: preview host may only<br/>load /preview and /__prism" .-x api
+    app -. "different origin:<br/>no access to PRISM's page" .-x ui
+    api --> sb & sh & net
+    keys[".env with API keys<br/>(never committed)"] --> api

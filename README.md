@@ -28,34 +28,30 @@ preview and saying what to change.
 - **Your choice of AI**: GLM, OpenAI (ChatGPT), Google Gemini, DeepSeek or OpenRouter, free
   models included.
 
+## Screenshots
+
+<p align="center"><img src="docs/screenshots/prism-dark.png" alt="PRISM: chat on the left, the app it built in the live preview on the right" /></p>
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/prism-light.png" alt="PRISM in the light theme" /></td>
+    <td><img src="docs/screenshots/prism-code.png" alt="The Code tab: file tree and editor" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Light theme</sub></td>
+    <td align="center"><sub>Code tab: file tree and editor</sub></td>
+  </tr>
+</table>
+
 ## How it works
 
-```mermaid
-flowchart LR
-    U(["👤 You"]) -- "describe / refine" --> C["Chat panel"]
-    C -- "message" --> A["AI agent<br/>(one loop per message)"]
-    A <-- "prompt · reply · tool calls" --> M["AI model<br/>GLM · OpenAI · Gemini<br/>DeepSeek · OpenRouter"]
-    A -- "write / edit files" --> F[("Project folder")]
-    F -- "served to" --> P["Live preview"]
-    P -- "errors found" --> C
-    A -- "after each change" --> V[("Version history")]
-    P --> U
-```
+<p align="center"><img src="docs/images/how-it-works.png" alt="How it works" /></p>
 
-```mermaid
-flowchart TD
-    start(["Your message"]) --> plan{"New empty project?"}
-    plan -- yes --> p["Reply with a plan<br/>(no tools)"] --> ok{"Build it?"}
-    ok -- yes --> loop
-    plan -- no --> loop["Ask the model"]
-    loop --> tools{"Tool calls?"}
-    tools -- yes --> run["Run tools in the sandbox<br/>write_file · edit_file · bash · find_images …"]
-    run --> loop
-    tools -- no --> done["Answer + save a version"]
-    done --> check["Preview reloads → self-check"]
-    check -- errors --> fix["Fix automatically (once)"] --> loop
-    check -- all good --> end_(["Done"])
-```
+<sub>Diagram source: <a href="docs/diagrams/how-it-works.mmd">docs/diagrams/how-it-works.mmd</a></sub>
+
+<p align="center"><img src="docs/images/message-flow.png" width="420" alt="Message flow" /></p>
+
+<sub>Diagram source: <a href="docs/diagrams/message-flow.mmd">docs/diagrams/message-flow.mmd</a></sub>
 
 More diagrams (agent loop, provider routing, errors and retries, preview isolation, versions,
 data model, safety): **[docs/DIAGRAMS.md](docs/DIAGRAMS.md)**.

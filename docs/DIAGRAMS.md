@@ -1,6 +1,7 @@
 # PRISM — Diagrams
 
-High-level flowcharts of how PRISM works. GitHub draws them from the Mermaid code below.
+High-level flowcharts of how PRISM works. Each image links to its Mermaid source in
+[docs/diagrams/](diagrams/); edit a `.mmd` file and re-render it (for example at mermaid.live).
 For the explanations behind them, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 1. [System overview](#1-system-overview)
@@ -20,154 +21,41 @@ For the explanations behind them, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 1. System overview
 
-```mermaid
-flowchart LR
-    user(["👤 You"])
+<p align="center"><img src="images/system-overview.png" alt="System overview" /></p>
 
-    subgraph browser["Browser · web/"]
-        chat["Chat panel<br/>messages, steps, approvals"]
-        ws["Workspace<br/>Files · Code · Preview"]
-        settings["Settings<br/>model, thinking, theme"]
-    end
-
-    subgraph server["PRISM server · FastAPI · server/"]
-        routes["REST + streaming routes"]
-        guard["Preview guard<br/>preview_guard.py"]
-        agent["Agent loop<br/>core/agent.py"]
-        tools["Tools<br/>tools/*.py"]
-        skills["Skills<br/>skills/*/SKILL.md"]
-        llm["LLM router<br/>llm/router.py"]
-    end
-
-    subgraph disk["Your computer · data/"]
-        db[("SQLite<br/>prism.db")]
-        files[("Project files<br/>workspaces/&lt;id&gt;/")]
-        vers[("Versions<br/>versions/&lt;id&gt;/&lt;n&gt;/")]
-        cache[("Answer cache<br/>cache.db")]
-    end
-
-    subgraph cloud["AI providers"]
-        glm["GLM"]
-        oai["OpenAI"]
-        gem["Gemini"]
-        ds["DeepSeek"]
-        orr["OpenRouter"]
-    end
-
-    user --> chat & ws & settings
-    chat -- "message → event stream" --> routes
-    ws -- "files, versions" --> routes
-    ws -- "iframe on localhost" --> guard
-    routes --> agent
-    agent --> tools & skills
-    agent --> llm
-    llm --> glm & oai & gem & ds & orr
-    agent --> db
-    tools --> files
-    agent --> vers
-    llm -.-> cache
-    guard --> files
-```
+<sub>Diagram source: <a href="diagrams/system-overview.mmd">diagrams/system-overview.mmd</a></sub>
 
 ---
 
 ## 2. What happens when you send a message
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as You
-    participant UI as Chat panel
-    participant API as routes_chat.py
-    participant A as Agent (background thread)
-    participant M as AI model
-    participant T as Tools
-    participant P as Preview
+<p align="center"><img src="images/send-a-message.png" alt="Send a message" /></p>
 
-    U->>UI: "Build a to-do app"
-    UI->>API: POST /api/chats/{id}/chat
-    API->>A: start Run (one per project)
-    API-->>UI: streaming events (NDJSON)
-    loop until the model answers in plain text
-        A->>M: system prompt + history + file list + tools
-        M-->>A: thinking, text, tool calls (streamed)
-        A-->>UI: reasoning_delta · text_delta · tool_start
-        opt a tool call
-            A->>T: write_file / edit_file / bash / find_images …
-            T-->>A: result
-            A-->>UI: tool_result · files_changed
-            UI->>P: reload preview
-        end
-    end
-    A->>A: save a version (if files changed)
-    A-->>UI: version_saved · done
-    UI->>P: fresh reload → self-check
-```
+<sub>Diagram source: <a href="diagrams/send-a-message.mmd">diagrams/send-a-message.mmd</a></sub>
 
 ---
 
 ## 3. The agent loop
 
-```mermaid
-flowchart TD
-    start(["User message"]) --> save["Save message to SQLite"]
-    save --> plan{"New, empty project<br/>and a build request?"}
-    plan -- yes --> notools["Send WITHOUT tools<br/>→ model replies with a plan"]
-    plan -- no --> tools["Send WITH tool schemas"]
-    notools --> llmcall
-    tools --> llmcall["Call the model<br/>(stream reply)"]
-    llmcall --> stop1{"Stop pressed?"}
-    stop1 -- yes --> stopped(["done: stopped"])
-    stop1 -- no --> kind{"Reply has<br/>tool calls?"}
-    kind -- no --> inbox{"New message<br/>waiting?"}
-    inbox -- yes --> llmcall
-    inbox -- no --> done(["done: complete"])
-    kind -- yes --> each["For each tool call"]
-    each --> appr{"bash and<br/>'Ask before commands'?"}
-    appr -- yes --> ask["Ask the user<br/>Approve / Deny"]
-    appr -- no --> run
-    ask --> run["Run the tool<br/>(inside the sandbox)"]
-    run --> record["Save result · emit events"]
-    record --> steps{"Step limit<br/>reached?"}
-    steps -- no --> llmcall
-    steps -- yes --> limit(["done: step_limit"])
-```
+<p align="center"><img src="images/agent-loop.png" width="420" alt="Agent loop" /></p>
+
+<sub>Diagram source: <a href="diagrams/agent-loop.mmd">diagrams/agent-loop.mmd</a></sub>
 
 ---
 
 ## 4. New project: plan first
 
-```mermaid
-flowchart LR
-    a["'Build me a recipe box'"] --> b{"Project has files?"}
-    b -- yes --> build["Normal turn<br/>(tools on)"]
-    b -- no --> c{"Says 'Build it' /<br/>'just build'?"}
-    c -- yes --> build
-    c -- no --> d["Plan turn<br/>(tools off, enforced in code)"]
-    d --> e["Plan card with<br/>'Build it' button"]
-    e -- click --> build
-```
+<p align="center"><img src="images/plan-first.png" alt="Plan first" /></p>
+
+<sub>Diagram source: <a href="diagrams/plan-first.mmd">diagrams/plan-first.mmd</a></sub>
 
 ---
 
 ## 5. Choosing the AI provider
 
-```mermaid
-flowchart TD
-    pick["Settings → Model<br/>e.g. gemini:gemini-flash-latest"] --> req["Chat request carries the model id"]
-    req --> valid{"On the menu?<br/>(provider has a key)"}
-    valid -- no --> def["Use the default<br/>PRISM_MODEL"]
-    valid -- yes --> split
-    def --> split["split 'provider:model'<br/>(bare name = GLM)"]
-    split --> cache{"Same request<br/>answered before?"}
-    cache -- yes --> replay(["Replay from cache.db"])
-    cache -- no --> client["OpenAI-compatible client<br/>+ provider quirks"]
-    client --> g["GLM · api.z.ai"]
-    client --> o["OpenAI · api.openai.com"]
-    client --> ge["Gemini · generativelanguage.googleapis.com"]
-    client --> d["DeepSeek · api.deepseek.com"]
-    client --> r["OpenRouter · openrouter.ai"]
-```
+<p align="center"><img src="images/provider-routing.png" width="560" alt="Provider routing" /></p>
+
+<sub>Diagram source: <a href="diagrams/provider-routing.mmd">diagrams/provider-routing.mmd</a></sub>
 
 | Provider | Key in `.env` | Thinking setting sent as | Extra |
 |---|---|---|---|
@@ -181,164 +69,54 @@ flowchart TD
 
 ## 6. Errors, retries and Stop
 
-```mermaid
-flowchart TD
-    send["Send request"] --> resp{"Response"}
-    resp -- "200" --> stream["Stream the reply"]
-    resp -- "400 naming an optional field<br/>(e.g. reasoning_effort)" --> drop["Remove that field,<br/>send again"]
-    drop --> send
-    resp -- "no credit · bad key ·<br/>unknown model" --> fatal(["Fail at once,<br/>plain-words message"])
-    resp -- "busy / overloaded<br/>429 · 5xx" --> retry{"Tries left?<br/>(max 2 retries)"}
-    retry -- yes --> wait["Wait (Retry-After or 2s, 4s)<br/>Stop cuts it short"]
-    wait --> send
-    retry -- no --> busy(["'Provider is busy,<br/>try again in a minute'"])
-    stream --> watch["Stop watcher closes the<br/>connection if Stop is pressed"]
-    watch --> ok(["Reply"])
-```
+<p align="center"><img src="images/errors-retries-stop.png" alt="Errors retries stop" /></p>
+
+<sub>Diagram source: <a href="diagrams/errors-retries-stop.mmd">diagrams/errors-retries-stop.mmd</a></sub>
 
 ---
 
 ## 7. Live preview, self-check and auto-fix
 
-```mermaid
-sequenceDiagram
-    participant UI as PRISM page (127.0.0.1)
-    participant F as Preview iframe (localhost)
-    participant Pr as probe.js (injected)
-    participant Ch as Chat
+<p align="center"><img src="images/preview-self-check.png" alt="Preview self check" /></p>
 
-    Note over UI,F: Different hostnames = different origins.<br/>The built app cannot touch PRISM's page or API.
-    UI->>F: load /preview/{project}/ (after the reply ends)
-    F->>Pr: probe.js added to HTML in the preview only
-    Pr->>Pr: collect script errors, failed images/files,<br/>console errors (until load + 1.2 s)
-    Pr-->>UI: postMessage {errors}
-    UI->>Ch: show "Checked: all good" or the errors
-    alt errors and auto-fix on and not already a fix
-        Ch->>Ch: send "The preview shows these problems…"
-    end
-```
+<sub>Diagram source: <a href="diagrams/preview-self-check.mmd">diagrams/preview-self-check.mmd</a></sub>
 
 ---
 
 ## 8. Click-to-edit
 
-```mermaid
-flowchart LR
-    a["Select button"] --> b["Preview shows outline<br/>under the cursor"]
-    b --> c["Click an element"]
-    c --> d["probe.js sends selector,<br/>tag, text, HTML"]
-    d --> e["Chip above the message box"]
-    e --> f["'Make this bigger'"]
-    f --> g["Message + selected-element block<br/>→ agent edits only that element"]
-```
+<p align="center"><img src="images/click-to-edit.png" alt="Click to edit" /></p>
+
+<sub>Diagram source: <a href="diagrams/click-to-edit.mmd">diagrams/click-to-edit.mmd</a></sub>
 
 ---
 
 ## 9. Version history and restore
 
-```mermaid
-flowchart TD
-    first["First file change in a project"] --> v0["Save v0 'Start'<br/>(project before PRISM touched it)"]
-    reply["Every reply that changed files"] --> vn["Save vN (full copy)"]
-    vn --> prune{"More than 30<br/>versions?"}
-    prune -- yes --> del["Delete the oldest<br/>(v0 always kept)"]
-    restore["Restore vK"] --> before["Save 'Before restoring vK'"]
-    before --> clear["Clear project files<br/>(keeps node_modules, .git)"]
-    clear --> copy["Copy vK back"]
-    copy --> ok{"Every file<br/>replaced?"}
-    ok -- yes --> after(["Save 'Restored vK'"])
-    ok -- no --> warn(["Tell the user which file is locked<br/>and how to undo"])
-```
+<p align="center"><img src="images/versions.png" width="560" alt="Versions" /></p>
+
+<sub>Diagram source: <a href="diagrams/versions.mmd">diagrams/versions.mmd</a></sub>
 
 ---
 
 ## 10. Data model
 
-```mermaid
-erDiagram
-    PROJECTS ||--o{ CHATS : has
-    CHATS ||--o{ MESSAGES : has
-    PROJECTS ||--o{ VERSIONS : has
-    PROJECTS ||--o{ USAGE : records
+<p align="center"><img src="images/data-model.png" alt="Data model" /></p>
 
-    PROJECTS {
-        text id PK "12 hex chars = workspace folder"
-        text name
-        text created_at
-        text updated_at
-    }
-    CHATS {
-        text id PK
-        text project_id FK
-        text title
-    }
-    MESSAGES {
-        int id PK
-        text chat_id FK
-        text role "user | assistant | tool"
-        text content
-        text tool_calls "JSON (assistant)"
-        text tool_call_id "tool results"
-        int is_error
-    }
-    VERSIONS {
-        int id PK
-        text project_id FK
-        int number
-        text title
-        int message_id "the request that made it"
-        int files
-    }
-    USAGE {
-        int id PK
-        text project_id
-        text model "provider:model"
-        int prompt
-        int cached
-        int completion
-    }
-```
+<sub>Diagram source: <a href="diagrams/data-model.mmd">diagrams/data-model.mmd</a></sub>
 
 ---
 
 ## 11. Safety boundaries
 
-```mermaid
-flowchart TB
-    subgraph trusted["PRISM (trusted)"]
-        ui["PRISM page<br/>127.0.0.1:8000"]
-        api["/api/* routes"]
-    end
-    subgraph untrusted["Generated app (untrusted)"]
-        app["Preview<br/>localhost:8000/preview/…"]
-    end
-    subgraph agentside["What the agent can reach"]
-        sb["Sandbox: project folder only<br/>no '..', no absolute paths, no symlink escape"]
-        sh["bash: project folder, timeout,<br/>process-tree kill, approval"]
-        net["web_fetch: http(s) only,<br/>no private / loopback IPs"]
-    end
+<p align="center"><img src="images/safety-boundaries.png" alt="Safety boundaries" /></p>
 
-    ui --> api
-    app -. "403: preview host may only<br/>load /preview and /__prism" .-x api
-    app -. "different origin:<br/>no access to PRISM's page" .-x ui
-    api --> sb & sh & net
-    keys[".env with API keys<br/>(never committed)"] --> api
-```
+<sub>Diagram source: <a href="diagrams/safety-boundaries.mmd">diagrams/safety-boundaries.mmd</a></sub>
 
 ---
 
 ## 12. Folder map
 
-```mermaid
-flowchart LR
-    root["prism/"] --> main["main.py · config.py · run.bat"]
-    root --> core["core/<br/>agent · prompts · sandbox · skills<br/>versions · workspace · images"]
-    root --> llmd["llm/<br/>providers · openai_compat · router · cache"]
-    root --> mem["memory/<br/>db (SQLite) · history (compaction)"]
-    root --> srv["server/<br/>app · state · routes_* · preview_guard"]
-    root --> tl["tools/<br/>one file per tool + registry"]
-    root --> sk["skills/<br/>one folder per skill (SKILL.md)"]
-    root --> web["web/<br/>index.html · css · js · vendor"]
-    root --> tests["tests/<br/>unit + e2e (Playwright)"]
-    root --> docs["docs/<br/>PRD · ARCHITECTURE · DESIGN · DIAGRAMS"]
-```
+<p align="center"><img src="images/folder-map.png" width="420" alt="Folder map" /></p>
+
+<sub>Diagram source: <a href="diagrams/folder-map.mmd">diagrams/folder-map.mmd</a></sub>

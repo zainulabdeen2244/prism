@@ -1,0 +1,11 @@
+flowchart LR
+    root["prism/"] --> main["main.py · config.py · run.bat"]
+    root --> core["core/<br/>agent · prompts · sandbox · skills<br/>versions · workspace · images"]
+    root --> llmd["llm/<br/>providers · openai_compat · router · cache"]
+    root --> mem["memory/<br/>db (SQLite) · history (compaction)"]
+    root --> srv["server/<br/>app · state · routes_* · preview_guard"]
+    root --> tl["tools/<br/>one file per tool + registry"]
+    root --> sk["skills/<br/>one folder per skill (SKILL.md)"]
+    root --> web["web/<br/>index.html · css · js · vendor"]
+    root --> tests["tests/<br/>unit + e2e (Playwright)"]
+    root --> docs["docs/<br/>PRD · ARCHITECTURE · DESIGN · DIAGRAMS"]

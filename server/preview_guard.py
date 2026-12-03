@@ -16,7 +16,8 @@ PREVIEW_PATHS = ("/preview/", "/__prism/")
 
 
 def _is_preview_path(path: str) -> bool:
-    return path == "/preview" or path.startswith(PREVIEW_PATHS)
+    # /favicon.ico: browsers ask for it on their own; a 403 would show as an error in every app.
+    return path in ("/preview", "/favicon.ico") or path.startswith(PREVIEW_PATHS)
 
 
 async def split_ui_and_preview(request: Request, call_next):
@@ -31,7 +32,7 @@ async def split_ui_and_preview(request: Request, call_next):
         if request.method == "GET" and request.headers.get("sec-fetch-dest", "document") == "document":
             return RedirectResponse(f"http://{UI_HOST}{port}{path}{query}", status_code=307)
         return PlainTextResponse("Not available to previewed apps.", status_code=403)
-    if host == UI_HOST and _is_preview_path(path) and request.method == "GET":
+    if host == UI_HOST and path != "/favicon.ico" and _is_preview_path(path) and request.method == "GET":
         # A preview opened on the UI name would share PRISM's origin: move it to the preview name.
         return RedirectResponse(f"http://{PREVIEW_HOST}{port}{path}{query}", status_code=307)
     return await call_next(request)

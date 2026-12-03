@@ -1,0 +1,8 @@
+flowchart LR
+    a["'Build me a recipe box'"] --> b{"Project has files?"}
+    b -- yes --> build["Normal turn<br/>(tools on)"]
+    b -- no --> c{"Says 'Build it' /<br/>'just build'?"}
+    c -- yes --> build
+    c -- no --> d["Plan turn<br/>(tools off, enforced in code)"]
+    d --> e["Plan card with<br/>'Build it' button"]
+    e -- click --> build

@@ -1,0 +1,9 @@
+flowchart LR
+    U(["👤 You"]) -- "describe / refine" --> C["Chat panel"]
+    C -- "message" --> A["AI agent<br/>(one loop per message)"]
+    A <-- "prompt · reply · tool calls" --> M["AI model<br/>GLM · OpenAI · Gemini<br/>DeepSeek · OpenRouter"]
+    A -- "write / edit files" --> F[("Project folder")]
+    F -- "served to" --> P["Live preview"]
+    P -- "errors found" --> C
+    A -- "after each change" --> V[("Version history")]
+    P --> U

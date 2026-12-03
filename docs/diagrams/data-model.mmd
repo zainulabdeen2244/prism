@@ -1,0 +1,42 @@
+erDiagram
+    PROJECTS ||--o{ CHATS : has
+    CHATS ||--o{ MESSAGES : has
+    PROJECTS ||--o{ VERSIONS : has
+    PROJECTS ||--o{ USAGE : records
+
+    PROJECTS {
+        text id PK "12 hex chars = workspace folder"
+        text name
+        text created_at
+        text updated_at
+    }
+    CHATS {
+        text id PK
+        text project_id FK
+        text title
+    }
+    MESSAGES {
+        int id PK
+        text chat_id FK
+        text role "user | assistant | tool"
+        text content
+        text tool_calls "JSON (assistant)"
+        text tool_call_id "tool results"
+        int is_error
+    }
+    VERSIONS {
+        int id PK
+        text project_id FK
+        int number
+        text title
+        int message_id "the request that made it"
+        int files
+    }
+    USAGE {
+        int id PK
+        text project_id
+        text model "provider:model"
+        int prompt
+        int cached
+        int completion
+    }

@@ -1,0 +1,14 @@
+flowchart TD
+    pick["Settings → Model<br/>e.g. gemini:gemini-flash-latest"] --> req["Chat request carries the model id"]
+    req --> valid{"On the menu?<br/>(provider has a key)"}
+    valid -- no --> def["Use the default<br/>PRISM_MODEL"]
+    valid -- yes --> split
+    def --> split["split 'provider:model'<br/>(bare name = GLM)"]
+    split --> cache{"Same request<br/>answered before?"}
+    cache -- yes --> replay(["Replay from cache.db"])
+    cache -- no --> client["OpenAI-compatible client<br/>+ provider quirks"]
+    client --> g["GLM · api.z.ai"]
+    client --> o["OpenAI · api.openai.com"]
+    client --> ge["Gemini · generativelanguage.googleapis.com"]
+    client --> d["DeepSeek · api.deepseek.com"]
+    client --> r["OpenRouter · openrouter.ai"]

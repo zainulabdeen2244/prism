@@ -5,17 +5,9 @@ model from the provider you choose. One AI agent writes plain HTML/CSS/JS into a
 and the Preview shows the result live. Flowcharts of everything below are in
 [DIAGRAMS.md](DIAGRAMS.md).
 
-```mermaid
-flowchart LR
-    B["Browser UI<br/>web/"] <-- "REST + NDJSON stream" --> S["FastAPI server<br/>server/"]
-    S --> A["Agent loop<br/>core/agent.py"]
-    A <--> L["LLM router<br/>llm/"]
-    L <--> P["GLM · OpenAI · Gemini<br/>DeepSeek · OpenRouter"]
-    A --> T["Tools<br/>tools/"]
-    T --> W[("data/workspaces/&lt;project&gt;/")]
-    A --> D[("data/prism.db")]
-    B -- "iframe" --> W
-```
+<p align="center"><img src="images/architecture-overview.png" alt="Architecture overview" /></p>
+
+<sub>Diagram source: <a href="diagrams/architecture-overview.mmd">diagrams/architecture-overview.mmd</a></sub>
 
 ## Layers
 
