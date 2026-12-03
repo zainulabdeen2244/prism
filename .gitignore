@@ -1,0 +1,8 @@
+.env
+data/
+__pycache__/
+.pytest_cache/
+*.pyc
+build/openui/node_modules/
+.pytest_cache/
+build/openui/upstream/docs/*.mp4

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PRISM</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/favicon-180.png">
+  <!-- Theme before first paint (Settings > Theme; default dark), so there is no light flash. -->
+  <script>
+    try {
+      var t = (JSON.parse(localStorage.getItem("prism.settings") || "{}").theme) || "dark";
+      if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    } catch (e) { document.documentElement.dataset.theme = "dark"; }
+  </script>
+  <link rel="stylesheet" href="css/app.css">
+  <!-- Markdown for chat replies (classic scripts, loaded before Monaco's AMD loader on purpose) -->
+  <script src="vendor/marked.min.js"></script>
+  <script src="vendor/purify.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <button id="btn-sidebar" class="btn icon-only ghost" type="button" title="Show or hide history" aria-label="Toggle history sidebar"><i data-icon="sidebar-simple"></i></button>
+    <div class="brand" aria-label="PRISM">
+      <img class="logo-mark only-dark" src="assets/brand/prism-mark-light.png" alt="" width="22" height="23">
+      <img class="logo-mark only-light" src="assets/brand/prism-mark-dark.png" alt="" width="22" height="23">
+      <img class="logo-word only-dark" src="assets/brand/prism-wordmark-light.png" alt="PRISM" width="66" height="14">
+      <img class="logo-word only-light" src="assets/brand/prism-wordmark-dark.png" alt="PRISM" width="66" height="14">
+    </div>
+    <div class="crumbs"><span id="crumb-project"></span><span class="sep" aria-hidden="true">/</span><span id="crumb-chat"></span></div>
+
+    <div class="spacer"></div>
+
+    <button id="btn-swap" class="btn icon-only" type="button" title="Swap chat and workspace sides" aria-label="Swap sides"><i data-icon="arrows-left-right"></i></button>
+    <a id="btn-download" class="btn" title="Download app as .zip"><i data-icon="download-simple"></i>Download</a>
+  </header>
+
+  <div class="layout">
+  <aside id="sidebar" class="sidebar" aria-label="Projects and chats"></aside>
+  <div id="scrim" class="scrim" hidden></div>
+  <main id="split" class="split">
+    <!-- Chat panel (rendered by js/chat/view.js) -->
+    <section id="chat" class="panel chat" aria-label="Chat"></section>
+
+    <div id="divider" class="divider" role="separator" aria-orientation="vertical"></div>
+
+    <!-- Workspace: Files / Code / Preview -->
+    <section id="workspace" class="panel workspace" aria-label="Workspace">
+      <nav class="tabs">
+        <div class="segmented" role="tablist">
+          <button class="tab" type="button" data-tab="code"><i data-icon="code"></i>Code <span id="file-count" class="count"></span></button>
+          <button class="tab active" type="button" data-tab="preview"><i data-icon="eye"></i>Preview <span id="preview-errors" class="err-badge" hidden></span></button>
+        </div>
+        <div class="spacer"></div>
+        <div id="preview-tools" class="tools">
+          <div class="segmented">
+            <button class="tab device active" type="button" data-device="desktop" title="Desktop" aria-label="Desktop"><i data-icon="desktop"></i></button>
+            <button class="tab device" type="button" data-device="tablet" title="Tablet (820 × 1180)" aria-label="Tablet"><i data-icon="device-tablet"></i></button>
+            <button class="tab device" type="button" data-device="mobile" title="Phone (390 × 844)" aria-label="Phone"><i data-icon="device-mobile"></i></button>
+          </div>
+          <button id="btn-pick" class="btn icon-only" type="button" title="Select something in your app to change it" aria-label="Select an element to change" aria-pressed="false"><i data-icon="cursor-click"></i></button>
+          <button id="btn-rotate" class="btn icon-only" type="button" title="Rotate device" aria-label="Rotate device" disabled><i data-icon="device-rotate"></i></button>
+          <button id="btn-reload" class="btn icon-only" type="button" title="Reload preview" aria-label="Reload preview"><i data-icon="arrow-clockwise"></i></button>
+          <a id="btn-open" class="btn icon-only" target="_blank" title="Open in a new tab" aria-label="Open in a new tab"><i data-icon="arrow-square-out"></i></a>
+        </div>
+      </nav>
+
+      <!-- Code: files and editor side by side -->
+      <div class="tab-body" id="tab-code" hidden>
+        <aside class="file-pane" aria-label="Files">
+          <div class="pane-head files-head">
+            <span>Files</span>
+            <div class="spacer"></div>
+            <button id="btn-new-file" class="btn sm icon-only ghost" type="button" aria-label="New file" title="New file"><i data-icon="plus" data-size="14"></i></button>
+            <button id="btn-new-folder" class="btn sm icon-only ghost" type="button" aria-label="New folder" title="New folder"><i data-icon="folder-simple-plus" data-size="14"></i></button>
+            <button id="btn-refresh-files" class="btn sm icon-only ghost" type="button" aria-label="Refresh files" title="Refresh files"><i data-icon="arrows-clockwise" data-size="14"></i></button>
+          </div>
+          <ul id="file-list" class="file-list"></ul>
+        </aside>
+        <div id="code-divider" class="code-divider" role="separator" aria-orientation="vertical" aria-label="Resize the file list" tabindex="0" title="Drag to resize · double-click to reset"></div>
+        <div class="editor-pane">
+          <div class="pane-head">
+            <span id="code-path" class="code-path"></span>
+            <span id="dirty" class="dirty" hidden>Unsaved</span>
+            <div class="spacer"></div>
+            <button id="btn-save" class="btn sm primary" type="button" disabled><i data-icon="floppy-disk" data-size="14"></i>Save</button>
+          </div>
+          <div id="editor" class="editor"></div>
+          <div id="binary-note" class="binary-note" hidden>
+            <i data-icon="file" data-size="28"></i>
+            <div class="binary-name" id="binary-name"></div>
+            <div class="binary-meta"><span id="binary-size"></span> · This file can't be edited here.</div>
+            <a id="binary-open" class="btn sm" target="_blank" rel="noopener"><i data-icon="arrow-square-out" data-size="14"></i>Open</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-body" id="tab-preview">
+        <div class="stage" id="stage">
+          <div class="device-frame" id="device-frame" data-device="desktop">
+            <iframe id="preview-frame" class="frame" title="App preview"
+                    sandbox="allow-scripts allow-forms allow-modals allow-popups allow-same-origin allow-downloads"></iframe>
+          </div>
+          <div class="device-label" id="device-label" hidden></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

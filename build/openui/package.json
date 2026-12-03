@@ -1,0 +1,25 @@
+{
+  "name": "prism-openui-build",
+  "private": true,
+  "description": "One-time build of PRISM's interactive-answer bundle (web/vendor/openui/prism-openui.*) from open-intelligent-ui's component library (MIT). PRISM itself needs no build step; run `npm install && npm run build` here only to update the bundle.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "prompt": "node prompt.mjs"
+  },
+  "dependencies": {
+    "@openuidev/lang-core": "^1.0.0",
+    "@openuidev/react-lang": "^1.0.0",
+    "@openuidev/react-ui": "^0.18.1",
+    "katex": "^0.16.47",
+    "lucide-react": "^0.562.0",
+    "maplibre-gl": "^6.13.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "tsx": "^4.19.0"
+  }
+}
