@@ -30,12 +30,12 @@ preview and saying what to change.
 
 ## Screenshots
 
-<p align="center"><img src="docs/screenshots/prism-dark.png" alt="PRISM: chat on the left, the app it built in the live preview on the right" /></p>
+<p align="center"><img src="docs/screenshots/prism-store-build.png" alt="PRISM: chat on the left, the app it built in the live preview on the right" /></p>
 
 <table>
   <tr>
     <td><img src="docs/screenshots/prism-light.png" alt="PRISM in the light theme" /></td>
-    <td><img src="docs/screenshots/prism-code.png" alt="The Code tab: file tree and editor" /></td>
+    <td><img src="docs/screenshots/prism-code-tab.png" alt="The Code tab: file tree and editor" /></td>
   </tr>
   <tr>
     <td align="center"><sub>Light theme</sub></td>
